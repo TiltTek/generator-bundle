@@ -6,6 +6,16 @@ All notable changes to `tilttek/generator-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.2.6-alpha - 2026-12-18
+
+### Security
+
+- Refuses `symfony/http-foundation` and `symfony/routing` before 8.2.2 when installed: the package runs them when the
+  application has them, and the security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions,
+  which are no longer accepted. The advisories fixed: `symfony/http-foundation` `CVE-2026-149603` (high),
+  `CVE-2026-149628` (high), `CVE-2026-151726` (high), `CVE-2026-149601`, `CVE-2026-149602`, `CVE-2026-149622`,
+  `CVE-2026-151222` and `CVE-2026-150267`; `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` and `CVE-2026-149621`.
+
 ## 0.2.5-alpha - 2026-12-01
 
 ### Security
@@ -88,9 +98,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   (`InvalidStateKey`); the `StateStore` port, public, on a PSR-6 cache pool without expiry under hashed keys
   (`CacheStateStore`, keys hashed by SHA-256), in memory reset with the kernel (`InMemoryStateStore`), or the
   application's own service; the `StateLock` port, off by default, on Symfony's lock factory that `state.lock` names
-  (`SymfonyStateLock`, a lock by a SHA-256 hash of the generator and the key, waited for and kept 30 seconds at most), which holds a draw from the load of its
-  state to the save of the new one, and a setting or a forgetting, so that two draws on the same state do not lose an
-  update; `symfony/lock` suggested.
+  (`SymfonyStateLock`, a lock by a SHA-256 hash of the generator and the key, waited for and kept 30 seconds at most),
+  which holds a draw from the load of its state to the save of the new one, and a setting or a forgetting, so that two
+  draws on the same state do not lose an update; `symfony/lock` suggested.
 - The draw API: `ApiAccess`, `Client` and `Grant`, off by default, public generators counted by address and clients by
   token compared in constant time; `DrawRequest`, which reads the state a table with a memory sent back
   (`state[name]=value`) and answers the new one, and refuses with a 400 a name, a seed or a state that is not UTF-8;
