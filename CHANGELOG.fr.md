@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=21d7739d7dc77eb14ff98a105c142c6ec18bae3c0392850487459ae75d6087bc -->
+<!-- phil-dev source-sha256=103859849dccbd93727d98b3f3c26bc44bd1cf2001a57f187f1404feb554eda8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,37 @@
 Tous les changements notables de `tilttek/generator-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.0-alpha - 2026-12-26
+
+### Sécurité
+
+- Exige `tilttek/dice` 0.4.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
+- Exige `tilttek/generator` 0.3.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Les fichiers du catalogue sont lus dans les limites de `tilttek_generator.limits` : leur nombre, leurs octets et les
+  valeurs qu'ils contiennent.
+
+### Ajouté
+
+- Les limites `draw_megabytes`, `files`, `file_bytes`, `load_bytes`, `values`, `templates`, `template_bytes`,
+  `catalog_bytes` et `letters` de `tilttek/generator` dans `tilttek_generator.limits`.
+- `Application\Exception\StateNotKept`, levée par un `StateStore` qui n'a pas pu garder ou oublier un état.
+
+### Modifié
+
+- Un catalogue ou un tirage qui dépasse les nouvelles limites, accepté avant, est refusé ; relevez-les dans
+  `tilttek_generator.limits`.
+- **Rupture :** une application qui n'écrivait que certaines clés de `limits`, ou dans un autre ordre que la
+  documentation, tourne maintenant avec les limites qu'elle nomme ; voir
+  [Mise à niveau](doc/fr/upgrading.md#de-02-à-03).
+
+### Corrigé
+
+- `CacheStateStore` lève `StateNotKept` quand le *pool* de cache n'enregistre ou n'efface pas un état, au lieu de le
+  passer sous silence : le tirage suivant repartait de l'état d'avant. `tilttek:generator:draw` le dit et échoue.
+- Chaque clé de `limits` atteint la limite qu'elle nomme, quel que soit l'ordre où l'application les écrit : elles
+  étaient passées par position, si bien que `limits: { letters: 500 }` seul réglait la limite de profondeur à 500.
 
 ## 0.2.7-alpha - 2026-12-22
 
