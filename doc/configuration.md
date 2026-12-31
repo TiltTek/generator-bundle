@@ -100,7 +100,8 @@ tilttek_generator:
 An API that opens generators to anyone is rate limited by default: without `api.rate_limiter`, the bundle makes a
 limiter of `api.public_limit` with the rate limiter builder of `symfony/rate-limiter`, sixty draws a minute by address.
 Without that component, or with `framework.rate_limiter` disabled, the container is refused with what to do. The time
-of a whole draw, `limits.draw_milliseconds`, bounds what one request may cost on top of it.
+of a whole draw, `limits.draw_milliseconds`, bounds what one request may cost on top of it. It is processor time, or the
+time on the clock with FrankenPHP or another thread-safe PHP: raise it there if the server is often overloaded.
 
 The rate limiters are those of `framework.rate_limiter`; a limiter named `generator_public` is the service
 `limiter.generator_public`:
@@ -126,10 +127,13 @@ tilttek_generator:
     state: { pool: cache.generator_states }
 ```
 
-The catalog is cached in `%kernel.cache_dir%/tilttek_generator/catalog.php`; in debug, it is written again when a file
+The catalog is read, checked whole and compiled when the cache is warmed up, or at the first draw, and kept in
+`%kernel.cache_dir%/tilttek_generator/catalog.data`; a draw then reads only the lists and the generators it uses. A
+catalog that is not valid stops the warm-up, with every problem listed. In debug, the cache is written again when a file
 or a directory of the paths changes, even in the second the cache was written. Out of debug, clear the cache after
-changing the files.
+changing the files. `Generator::catalog()` still gives the whole catalog: `lists()` and `generators()` read all of it,
+while `hasGenerator()` and `generator()` read one name.
 
-The generator keeps between requests only the entries of each list filtered by tag, at most 64 filters by list, with
-what the Markov lists learnt, under `limits.letters` all together, and nothing of a draw: it is safe in a worker. The
-states live in their store, not in a service.
+The generator keeps between requests the lists, the generators and the templates the draws used, the entries of each
+list filtered by tag, at most 64 filters by list, with what the Markov lists learnt, under `limits.letters` all
+together, and nothing of a draw: it is safe in a worker. The states live in their store, not in a service.

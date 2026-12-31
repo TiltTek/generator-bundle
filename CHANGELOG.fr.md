@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=103859849dccbd93727d98b3f3c26bc44bd1cf2001a57f187f1404feb554eda8 -->
+<!-- phil-dev source-sha256=27f8e1f07dd78162ba9777ecee6aade650de49b624a69f3642e8c86f595e88bb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,29 @@
 Tous les changements notables de `tilttek/generator-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.4.0-alpha - 2026-12-31
+
+### Ajouté
+
+- Le catalogue est lu, vérifié et compilé au préchauffage du cache, par `cache:clear` ou `cache:warmup` : le premier
+  tirage après un déploiement n'en paie plus le prix.
+
+### Modifié
+
+- **Vitesse :** un tirage ne lit et ne compile que le générateur qu'il nomme et ce que celui-ci appelle, directement ou
+  non. Chaque requête lisait, vérifiait et compilait tout le catalogue : avec 577 fichiers, plus d'une seconde de temps
+  processeur par page. Le catalogue entier est maintenant vérifié une seule fois, à l'écriture de son cache.
+- Un catalogue invalide arrête le préchauffage du cache, avec tous ses problèmes, au lieu d'échouer au premier tirage.
+- Le cache du catalogue est `tilttek_generator/catalog.data`, des données et non plus du PHP. Il est réécrit quand le
+  conteneur est reconstruit : un changement des limites ou des langues fait revérifier le catalogue.
+- Exige `tilttek/generator` 0.4.0-alpha.
+
+### Corrigé
+
+- `limits.milliseconds` et `limits.draw_milliseconds` comptent le temps de processeur, et non plus le temps de
+  l'horloge : une page répondait 500 quand un serveur occupé faisait attendre un tirage ordinaire. Avec FrankenPHP ou un
+  autre PHP compilé pour les fils, l'horloge est lue comme avant.
 
 ## 0.3.0-alpha - 2026-12-26
 

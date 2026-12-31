@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39b0a4fdff83e3f39dd067d6128fe6fa5bba56cfa559c485be1b0a8566937468 -->
+<!-- phil-dev source-sha256=ac1e2ac4c99ccd29ce22ed7ecf0512ac7ee649a878342296079188e6b829fde5 -->
 # Configuration
 
 ```yaml
@@ -102,6 +102,8 @@ Une API qui ouvre des générateurs à tout le monde est limitée par défaut : 
 limiteur selon `api.public_limit` avec le constructeur de limiteurs de `symfony/rate-limiter`, soixante tirages par
 minute et par adresse. Sans ce composant, ou avec `framework.rate_limiter` désactivé, le conteneur est refusé, avec ce
 qu'il faut faire. Le temps d'un tirage entier, `limits.draw_milliseconds`, borne en plus ce qu'une requête peut coûter.
+C'est du temps de processeur, ou le temps de l'horloge avec FrankenPHP ou un autre PHP compilé pour les fils :
+relevez-le dans ce cas si le serveur est souvent surchargé.
 
 Les limiteurs de débit sont ceux de `framework.rate_limiter` ; un limiteur nommé `generator_public` est le service
 `limiter.generator_public` :
@@ -127,10 +129,14 @@ tilttek_generator:
     state: { pool: cache.generator_states }
 ```
 
-Le catalogue est mis en cache dans `%kernel.cache_dir%/tilttek_generator/catalog.php`. En mode débogage, il est réécrit
-quand un fichier ou un répertoire des chemins change, même dans la seconde où le cache a été écrit. Hors du mode
-débogage, videz le cache après avoir modifié les fichiers.
+Le catalogue est lu, vérifié en entier et compilé au préchauffage du cache, ou au premier tirage, et gardé dans
+`%kernel.cache_dir%/tilttek_generator/catalog.data` ; un tirage n'y lit ensuite que les listes et les générateurs dont
+il se sert. Un catalogue invalide arrête le préchauffage, avec tous ses problèmes. En mode débogage, le cache est
+réécrit quand un fichier ou un répertoire des chemins change, même dans la seconde où il a été écrit. Hors du mode
+débogage, videz le cache après avoir modifié les fichiers. `Generator::catalog()` donne toujours le catalogue complet :
+`lists()` et `generators()` le lisent en entier, tandis que `hasGenerator()` et `generator()` ne lisent qu'un nom.
 
-D'une requête à l'autre, le générateur ne garde que les entrées de chaque liste filtrées par étiquette, au plus 64
-filtres par liste, avec ce que les listes de Markov ont appris, sous `limits.letters` toutes ensemble, et rien d'un
-tirage : il est sûr dans un *worker*. Les états vivent dans leur stockage, pas dans un service.
+D'une requête à l'autre, le générateur ne garde que les listes, les générateurs et les gabarits dont les tirages se
+sont servis, les entrées de chaque liste filtrées par étiquette, au plus 64 filtres par liste, avec ce que les listes
+de Markov ont appris, sous `limits.letters` toutes ensemble, et rien d'un tirage : il est sûr dans un *worker*. Les
+états vivent dans leur stockage, pas dans un service.
